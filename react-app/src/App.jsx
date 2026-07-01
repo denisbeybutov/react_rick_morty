@@ -16,7 +16,7 @@ function App() {
   function type(e){
     setName(e.target.value)
     setPage(1);
-    console.log(e.target.value)    
+    // console.log(e.target.value)    
   }
   function next (pages){
     setPage(prev => {
@@ -41,35 +41,51 @@ function App() {
     setSelectedPerson(person)
   }
 
-  useEffect(()=>{
-    const fetchData = async () =>{
-      setLoading(true);
-      try {
-        const response = await fetch(`https://rickandmortyapi.com/api/character/?page=${page}&name=${name}`);
-        const res = await response.json();
-
-        if(res.error) {
-          setError('Персонаж не найден');
-          setData([]);
-          return;
-        }
-
-        setError('');
-        setData(res);
+  const fetchData = async () =>{
       
-      } finally {
-        setLoading(false);
+    try {
+      
+      const response = await fetch(`https://rickandmortyapi.com/api/character/?page=${page}&name=${name}`);
+      const res = await response.json();
+
+      if(res.error) {
+        setError('Персонаж не найден');
+        setData([]);
+        return;
       }
-      
+
+      setError('');
+      setData(res);
+    
+    } finally {
+      setLoading(false);
     }
-    if(name)fetchData()
-    else {
+    
+  }
+
+  useEffect(()=>{
+    setLoading(true);
+    if(!name){
       setData([])
       setError('')
       setPage(1)
       setLoading(false)
-      }
-  },[name, page])
+      return;
+    }
+    
+    const timer = setTimeout(() => {
+      fetchData();
+    }, 400);
+
+    return () => clearTimeout(timer);
+  },[name])
+
+  useEffect(()=> {
+    
+    if(!name) return;
+    fetchData();
+    
+  },[page])
 
   return (
     <>
@@ -81,7 +97,7 @@ function App() {
       {loading && <p>Загрузка...</p>}
       {error && <p>{error}</p>}
       <div className='cards' onClick={showPerson}>
-        {data && data.results?.map(person => {
+        {data.results?.map(person => {
           return <div className='card' key={person.id} data-id={person.id}>
                     <img className='img' src={person.image}/>
                     {person.name}

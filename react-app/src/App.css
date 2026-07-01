@@ -1,3 +1,18 @@
+.img {
+  width: 100px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 120px;
+}
+
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+}
+
 /* .counter {
   font-size: 16px;
   padding: 5px 10px;
